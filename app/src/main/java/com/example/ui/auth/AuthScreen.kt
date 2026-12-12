@@ -103,11 +103,7 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    val clientId = try {
-        ""
-    } catch (_: Exception) {
-        onUnauthenticated()
-        return
+  val clientId = context.getString(R.string.default_web_client_id)
     }
     val googleIdOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(true)
