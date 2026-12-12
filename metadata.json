@@ -1,0 +1,6 @@
+{
+  "name": "Szachy FSB",
+  "description": "Szachy online dla znajomych z turniejami, systemem Elo (start od 1000, +9/-6/0), rangami CM/RM/IM/GM, personalizacją i konsolą deweloperską.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,19 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - run: mkdir -p app/src/main/res/values && printf '<resources><string name="default_web_client_id">dummy_id</string></resources>\n' > app/src/main/res/values/google_services_fix.xml
+      - uses: gradle/actions/setup-gradle@v4
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Szachy-FSB-apk
+          path: app/build/outputs/apk/debug/*.apk

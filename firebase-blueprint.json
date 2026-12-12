@@ -1,0 +1,366 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public chess club player profile, Elo rating, title rank, and board/piece preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Display nickname shown on leaderboard and matches."
+        },
+        "avatarKey": {
+          "type": "string",
+          "enum": ["KNIGHT", "KING", "QUEEN", "ROOK", "BISHOP", "PAWN", "CROWN", "SHIELD"],
+          "description": "Selected chess emblem avatar preset."
+        },
+        "avatarBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG thumbnail encoded in Base64 from Photo Picker."
+        },
+        "elo": {
+          "type": "integer",
+          "description": "Current overall Elo rating (starts at 1000)."
+        },
+        "bulletElo": {
+          "type": "integer",
+          "description": "Current Bullet (1 min) Elo rating (starts at 1000)."
+        },
+        "blitzElo": {
+          "type": "integer",
+          "description": "Current Blitz (3 min) Elo rating (starts at 1000)."
+        },
+        "rapidElo": {
+          "type": "integer",
+          "description": "Current Rapid (10 min) Elo rating (starts at 1000)."
+        },
+        "rank": {
+          "type": "string",
+          "enum": ["NONE", "CM", "RM", "IM", "GM"],
+          "description": "Player chess rank title."
+        },
+        "isRankManual": {
+          "type": "boolean",
+          "description": "True when rank was manually overridden in Developer Console."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total wins."
+        },
+        "losses": {
+          "type": "integer",
+          "description": "Total losses."
+        },
+        "draws": {
+          "type": "integer",
+          "description": "Total draws."
+        },
+        "boardTheme": {
+          "type": "string",
+          "enum": ["WALNUT", "CLASSIC_WOOD", "EMERALD", "OBSIDIAN", "MARBLE", "MIDNIGHT"],
+          "description": "Selected chessboard color palette."
+        },
+        "pieceStyle": {
+          "type": "string",
+          "enum": ["CLASSIC", "CBURNETT_INK", "NEO_SATIN", "MODERN", "ROYAL_GOLD", "NEON", "EMERALD_JADE", "CRIMSON_RUBY", "FROST_CRYSTAL", "OBSIDIAN_IRON", "WOOD_CARVED"],
+          "description": "Selected chess piece visual style."
+        },
+        "lastMatchId": {
+          "type": "string",
+          "description": "Last online match ID settled for Elo verification."
+        },
+        "puzzlesSolved": {
+          "type": "integer",
+          "description": "Total tactical puzzles solved by the player."
+        },
+        "banned": {
+          "type": "boolean",
+          "description": "True when the player has been banned by an administrator."
+        },
+        "banReason": {
+          "type": "string",
+          "description": "Optional moderation reason shown to banned players."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "nickname",
+        "avatarKey",
+        "elo",
+        "rank",
+        "isRankManual",
+        "wins",
+        "losses",
+        "draws",
+        "boardTheme",
+        "pieceStyle",
+        "banned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Co-admin privilege marker document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "grantedBy", "createdAt"]
+    },
+    "IrlLog": {
+      "title": "IrlLog",
+      "description": "Immutable audit log for IRL matches and Developer Console Elo/Rank adjustments.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["IRL_MATCH", "IRL_DRAW", "ELO_EDIT", "RANK_EDIT", "BAN_EDIT", "NICK_EDIT", "STATS_RESET", "ADMIN_EDIT", "MATCH_CANCEL"] },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "winnerId": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "loserId": { "type": "string" },
+        "loserName": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "delta": { "type": "integer" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "actorId", "actorName", "delta", "note", "createdAt"]
+    },
+    "ChessMatch": {
+      "title": "ChessMatch",
+      "description": "Real-time online chess match between two players.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "whiteId": { "type": "string" },
+        "blackId": { "type": "string" },
+        "whiteName": { "type": "string" },
+        "blackName": { "type": "string" },
+        "whiteElo": { "type": "integer" },
+        "blackElo": { "type": "integer" },
+        "whiteRank": { "type": "string" },
+        "blackRank": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["WAITING", "ACTIVE", "FINISHED", "CANCELLED"] },
+        "fen": { "type": "string" },
+        "turn": { "type": "string", "enum": ["w", "b"] },
+        "moves": { "type": "array" },
+        "lastMove": { "type": "string" },
+        "timeCategory": { "type": "string", "enum": ["BULLET", "BLITZ", "RAPID"] },
+        "timeControlMinutes": { "type": "integer" },
+        "incrementSeconds": { "type": "integer" },
+        "whiteTimeMs": { "type": "integer" },
+        "blackTimeMs": { "type": "integer" },
+        "lastMoveAt": { "type": "string", "format": "date-time" },
+        "drawOfferedBy": { "type": "string" },
+        "challengedUid": { "type": "string" },
+        "challengedName": { "type": "string" },
+        "rematchFromId": { "type": "string" },
+        "result": { "type": "string", "enum": ["NONE", "WHITE_WIN", "BLACK_WIN", "DRAW"] },
+        "resultReason": { "type": "string" },
+        "eloApplied": { "type": "boolean" },
+        "tournamentId": { "type": "string" },
+        "pairingId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "inviteCode",
+        "createdBy",
+        "whiteId",
+        "blackId",
+        "whiteName",
+        "blackName",
+        "whiteElo",
+        "blackElo",
+        "whiteRank",
+        "blackRank",
+        "participantUids",
+        "status",
+        "fen",
+        "turn",
+        "moves",
+        "lastMove",
+        "timeControlMinutes",
+        "whiteTimeMs",
+        "blackTimeMs",
+        "result",
+        "resultReason",
+        "eloApplied",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Chess tournament among friends (Round-Robin or Knockout).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "format": { "type": "string", "enum": ["ROUND_ROBIN", "KNOCKOUT"] },
+        "timeControlMinutes": { "type": "integer" },
+        "maxPlayers": { "type": "integer" },
+        "status": { "type": "string", "enum": ["REGISTRATION", "ACTIVE", "FINISHED"] },
+        "currentRound": { "type": "integer" },
+        "totalRounds": { "type": "integer" },
+        "participantUids": { "type": "array" },
+        "winnerId": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "code",
+        "creatorId",
+        "creatorName",
+        "format",
+        "timeControlMinutes",
+        "maxPlayers",
+        "status",
+        "currentRound",
+        "totalRounds",
+        "participantUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TournamentStanding": {
+      "title": "TournamentStanding",
+      "description": "Standing entry for a participant in a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "userId": { "type": "string" },
+        "nickname": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "eloSnapshot": { "type": "integer" },
+        "rankSnapshot": { "type": "string" },
+        "pointsHalf": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "eliminated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tournamentId",
+        "userId",
+        "nickname",
+        "avatarKey",
+        "eloSnapshot",
+        "rankSnapshot",
+        "pointsHalf",
+        "wins",
+        "draws",
+        "losses",
+        "eliminated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TournamentPairing": {
+      "title": "TournamentPairing",
+      "description": "Individual round pairing inside a tournament.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "round": { "type": "integer" },
+        "whiteId": { "type": "string" },
+        "whiteName": { "type": "string" },
+        "blackId": { "type": "string" },
+        "blackName": { "type": "string" },
+        "matchId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "FINISHED"] },
+        "result": { "type": "string", "enum": ["NONE", "WHITE_WIN", "BLACK_WIN", "DRAW"] },
+        "participantUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tournamentId",
+        "round",
+        "whiteId",
+        "whiteName",
+        "blackId",
+        "blackName",
+        "status",
+        "result",
+        "participantUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchChatMessage": {
+      "title": "MatchChatMessage",
+      "description": "Quick chat message or reaction inside an online chess match.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "senderId", "senderName", "text", "participantUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public chess player profile, Elo rating, title rank, and theme preferences."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized club administrators for the Developer Console."
+    },
+    "/irl_logs/{logId}": {
+      "schema": { "$ref": "#/entities/IrlLog" },
+      "description": "Immutable log of IRL match settlements and manual Elo/rank edits."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ChessMatch" },
+      "description": "Real-time online chess matches."
+    },
+    "/matches/{matchId}/chat/{messageId}": {
+      "schema": { "$ref": "#/entities/MatchChatMessage" },
+      "description": "In-game chat messages and quick reactions between match participants."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Friend chess tournaments."
+    },
+    "/tournaments/{tournamentId}/standings/{uid}": {
+      "schema": { "$ref": "#/entities/TournamentStanding" },
+      "description": "Participant scores and standings within a tournament."
+    },
+    "/tournaments/{tournamentId}/pairings/{pairingId}": {
+      "schema": { "$ref": "#/entities/TournamentPairing" },
+      "description": "Round pairings within a tournament."
+    }
+  }
+}
